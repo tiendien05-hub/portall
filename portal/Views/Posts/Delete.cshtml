@@ -1,0 +1,85 @@
+﻿@model portal.Models.Post
+
+@{
+    ViewBag.Title = "Xóa bài viết";
+}
+
+<h2>Xóa bài viết</h2>
+
+<h4>Bạn có chắc muốn xóa bài này?</h4>
+<hr />
+
+<dl class="dl-horizontal">
+    <dt>Tiêu đề</dt>
+    <dd>@Model.title</dd>
+
+    <dt>Chuyên mục</dt>
+    <dd>@(Model.Category != null ? Model.Category.category_name : "")</dd>
+
+    <dt>Tác giả</dt>
+    <dd>@(Model.User != null ? Model.User.full_name : "")</dd>
+
+    <dt>Ngày tạo</dt>
+    <dd>@Model.created_at.ToString("dd/MM/yyyy")</dd>
+</dl>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <!-- Nút mở popup -->
+    <button type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#confirmDeleteModal">
+        Xóa
+    </button>
+
+    @Html.ActionLink("Hủy", "Index", null,
+        new { @class = "btn btn-default", style = "margin-left:6px;" })
+
+    <!-- Modal xác nhận xóa -->
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1"
+         aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="confirmDeleteLabel">
+                        Xác nhận xóa bài viết
+                    </h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Bạn có chắc chắn muốn xóa bài viết:<br />
+                    <strong>@Model.title</strong><br />
+                    Hành động này không thể hoàn tác.
+                </div>
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+                    <button type="button"
+                            class="btn btn-danger"
+                            id="btnConfirmDelete">
+                        Xóa bài viết
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Khi bấm nút "Xóa bài viết" trong modal thì submit form
+        $(function () {
+            $('#btnConfirmDelete').on('click', function () {
+                $('form').submit();
+            });
+        });
+    </script>
+}

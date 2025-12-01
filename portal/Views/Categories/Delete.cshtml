@@ -1,0 +1,24 @@
+﻿@model portal.Models.Category
+
+@{
+    ViewBag.Title = "Xóa chuyên mục";
+}
+
+<h2>Xóa chuyên mục</h2>
+
+<h4>Bạn có chắc chắn muốn xóa chuyên mục này?</h4>
+
+<div class="well">
+    <p><strong>Tên:</strong> @Model.category_name</p>
+    <p><strong>Mô tả:</strong> @Model.description</p>
+    <p><strong>Trạng thái:</strong> @Model.status</p>
+</div>
+
+@using (Html.BeginForm("Delete", "Categories", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.category_id)
+
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a href="@Url.Action("Index")" class="btn btn-secondary">Hủy</a>
+}

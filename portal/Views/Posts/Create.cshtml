@@ -1,0 +1,98 @@
+﻿@model portal.Models.Post
+
+@{
+    ViewBag.Title = "Thêm bài viết mới";
+}
+
+<h2>Thêm bài viết mới</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-horizontal">
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.title, "Tiêu đề", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-8">
+                @Html.TextBoxFor(m => m.title, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.title, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.summary, "Tóm tắt", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-8">
+                @Html.TextAreaFor(m => m.summary, 3, 0, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.summary, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.content, "Nội dung", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-8">
+                @Html.TextAreaFor(m => m.content, 8, 0, new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.content, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.thumbnail, "Ảnh đại diện (URL)", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-8">
+                @Html.TextBoxFor(m => m.thumbnail, new { @class = "form-control", placeholder = "https://..." })
+                @Html.ValidationMessageFor(m => m.thumbnail, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("Chuyên mục", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4">
+                @Html.DropDownListFor(m => m.category_id,
+                    (SelectList)ViewBag.CategoryList,
+                    "-- Chọn chuyên mục --",
+                    new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.category_id, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.Label("Tác giả", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4">
+                @Html.DropDownListFor(m => m.author_id,
+                    (SelectList)ViewBag.AuthorList,
+                    "-- Chọn tác giả --",
+                    new { @class = "form-control" })
+                @Html.ValidationMessageFor(m => m.author_id, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.status, "Trạng thái", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4">
+                @Html.DropDownListFor(m => m.status,
+                    new SelectList(new[] { "DRAFT", "PENDING", "PUBLISHED", "HIDDEN" }),
+                    new { @class = "form-control" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.featured, "Đặt làm tin nổi bật?", htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4" style="padding-top:7px;">
+                @Html.CheckBoxFor(m => m.featured)
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-8">
+                <input type="submit" value="Lưu bài viết" class="btn btn-primary" />
+                @Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-default", style = "margin-left:5px;" })
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

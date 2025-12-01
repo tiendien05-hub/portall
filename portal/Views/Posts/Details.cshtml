@@ -1,0 +1,262 @@
+﻿@model portal.Models.PostDetailViewModel
+
+@{
+    ViewBag.Title = Model.Post.title;
+}
+
+@section Styles {
+    <style>
+        .post-detail-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px 22px;
+            box-shadow: 0 4px 14px rgba(15,23,42,0.12);
+            margin-bottom: 20px;
+        }
+
+        .post-detail-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .post-detail-meta {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+
+        .post-detail-thumb {
+            width: 100%;
+            max-height: 320px;
+            border-radius: 10px;
+            object-fit: cover;
+            margin-bottom: 18px;
+        }
+
+        .post-detail-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #111827;
+        }
+
+        /* COMMENT UI */
+        .comment-item {
+            display: flex;
+            gap: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px 0;
+            margin-bottom: 10px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .comment-date {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .comment-content {
+            margin-top: 4px;
+            font-size: 14px;
+        }
+
+        .sidebar-card {
+            background: #fff;
+            padding: 15px 18px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(15,23,42,0.12);
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+}
+
+<div class="row">
+    <div class="col-md-8">
+
+        <!-- Bài viết -->
+        <div class="post-detail-card">
+            @{
+                var p = Model.Post;
+                var thumbUrl = !string.IsNullOrEmpty(p.thumbnail)
+                    ? p.thumbnail
+                    : Url.Content("~/Content/no-image.png");
+            }
+
+            <h1 class="post-detail-title">@p.title</h1>
+
+            <div class="post-detail-meta">
+                <span>@p.created_at.ToString("dd/MM/yyyy")</span>
+                • <span>@(p.Category?.category_name ?? "Tin tức")</span>
+                • <span>@(p.User?.full_name ?? "Tác giả")</span>
+                • <span>@p.views lượt xem</span>
+            </div>
+
+            <img src="@thumbUrl" alt="thumbnail" class="post-detail-thumb" />
+
+            <div class="post-detail-content">
+                @Html.Raw(p.content?.Replace("\n", "<br />"))
+            </div>
+        </div>
+
+        <!-- Bình luận -->
+        <div class="post-detail-card comment-box">
+            <h4 style="margin-top:0;">Bình luận (@Model.Comments.Count())</h4>
+
+            @if (TempData["CommentError"] != null)
+            {
+                <div class="alert alert-danger">@TempData["CommentError"]</div>
+            }
+
+            @if (TempData["CommentSuccess"] != null)
+            {
+                <div class="alert alert-success">@TempData["CommentSuccess"]</div>
+            }
+
+            <!-- Danh sách bình luận -->
+            @if (Model.Comments.Any())
+            {
+                foreach (var c in Model.Comments)
+                {
+                    var avatar = (c.User?.full_name ?? "U").Trim();
+                    var avatarChar = avatar.Substring(0, 1).ToUpper();
+                    var random = new Random(c.user_id);
+                    string[] colors = { "#4a76d4", "#e74c3c", "#8e44ad", "#16a085", "#d35400", "#2c3e50" };
+                    var avatarColor = colors[random.Next(colors.Length)];
+
+                    <div class="comment-item">
+
+                        <!-- Avatar -->
+                        <div style="
+                            width:45px; height:45px;
+                            border-radius:50%;
+                            background:@avatarColor;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            color:white;
+                            font-weight:700;
+                            font-size:18px;">
+                            @avatarChar
+                        </div>
+
+                        <!-- Nội dung -->
+                        <div style="flex:1;">
+                            <div>
+                                <span class="comment-author">@c.User.full_name</span>
+                                <span class="comment-date">• @c.created_at.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+
+                            <div class="comment-content">@c.content</div>
+
+                            @if (Session["UserId"] != null && c.user_id == (int)Session["UserId"])
+                            {
+                                <div style="margin-top:8px; display:flex; gap:8px;">
+
+                                    <!-- Sửa -->
+                                    <a href="@Url.Action("EditComment", "Posts", new { id = c.comment_id })"
+                                       class="btn btn-sm"
+                                       style="background:#ffb400; color:white; border:none; padding:6px 14px; border-radius:6px;">
+                                        ✏ Sửa
+                                    </a>
+
+                                    <!-- Xóa -->
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger delete-comment"
+                                            data-id="@c.comment_id"
+                                            style="padding:6px 14px; border-radius:6px;">
+                                        🗑 Xóa
+                                    </button>
+
+                                </div>
+                            }
+                        </div>
+
+                    </div>
+                }
+            }
+            else
+            {
+                <p>Chưa có bình luận nào. Hãy là người đầu tiên!</p>
+            }
+
+            <hr />
+
+            <h5>Thêm bình luận</h5>
+
+            @if (Session["UserId"] == null)
+            {
+                <div class="alert alert-info">
+                    Bạn cần <a href="/Auth/Login">đăng nhập</a> để gửi bình luận.
+                </div>
+            }
+            else
+            {
+                using (Html.BeginForm("AddComment", "Posts", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("postId", Model.Post.post_id)
+
+                    <textarea name="content" class="form-control" rows="3"
+                              placeholder="Viết gì đó về bài viết này..."></textarea>
+
+                    <button type="submit" class="btn btn-primary" style="margin-top:8px;">
+                        Gửi bình luận
+                    </button>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="col-md-4">
+        <div class="sidebar-card">
+            <h4 style="margin-top:0;">Thông tin bài viết</h4>
+            <ul class="list-unstyled">
+                <li><strong>Chuyên mục:</strong> @(Model.Post.Category?.category_name ?? "Tin tức")</li>
+                <li><strong>Tác giả:</strong> @(Model.Post.User?.full_name ?? "Tác giả")</li>
+                <li><strong>Ngày đăng:</strong> @Model.Post.created_at.ToString("dd/MM/yyyy")</li>
+                <li><strong>Lượt xem:</strong> @Model.Post.views</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // SweetAlert xác nhận xóa
+        $(document).on("click", ".delete-comment", function () {
+            let id = $(this).data("id");
+
+            Swal.fire({
+                title: "Bạn chắc chắn muốn xóa?",
+                text: "Bình luận sẽ bị xóa vĩnh viễn!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Xóa ngay",
+                cancelButtonText: "Hủy"
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    let form = $('<form/>', {
+                        action: '/Posts/DeleteComment',
+                        method: 'POST'
+                    });
+
+                    form.append('@Html.AntiForgeryToken()');
+                    form.append($('<input/>', { type: 'hidden', name: 'id', value: id }));
+
+                    $(document.body).append(form);
+                    form.submit();
+                }
+            });
+        });
+    </script>
+}

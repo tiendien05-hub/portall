@@ -1,0 +1,23 @@
+﻿@model portal.Models.Comment
+
+@{
+    ViewBag.Title = "Sửa bình luận";
+}
+
+<h3>Sửa bình luận</h3>
+
+@using (Html.BeginForm("EditComment", "Posts", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.comment_id)
+
+    <div class="form-group">
+        <label>Nội dung</label>
+        @Html.TextAreaFor(m => m.content, new { @class = "form-control", rows = 4 })
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:10px;">Cập nhật</button>
+    <a href="@Url.Action("Details", "Posts", new { id = Model.post_id })" class="btn btn-default" style="margin-left:4px;">
+        Hủy
+    </a>
+}

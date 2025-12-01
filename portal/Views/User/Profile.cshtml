@@ -1,0 +1,200 @@
+﻿@model portal.Models.User
+
+@{
+    ViewBag.Title = "Hồ sơ cá nhân";
+}
+
+@section Styles {
+    <style>
+        body {
+            background: #f1f5f9;
+        }
+
+        .profile-container {
+            max-width: 980px;
+            margin: auto;
+            padding-top: 20px;
+        }
+
+        /* Avatar */
+        .profile-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .avatar-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4f46e5, #3b82f6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            color: white;
+            font-size: 42px;
+            font-weight: bold;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+
+        .profile-name {
+            font-weight: 700;
+            font-size: 22px;
+            margin-top: 12px;
+        }
+
+        .profile-username {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Card */
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px 26px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-control {
+            border-radius: 8px !important;
+        }
+
+        .btn-save {
+            background: #4f46e5;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 8px;
+            border: none;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+            .btn-save:hover {
+                background: #4338ca;
+            }
+
+        .btn-comment-history {
+            margin-top: 15px;
+            background: #0ea5e9;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+        }
+
+            .btn-comment-history:hover {
+                background: #0284c7;
+            }
+
+        .section-row {
+            display: flex;
+            gap: 25px;
+        }
+
+        .section-col {
+            flex: 1;
+        }
+    </style>
+}
+
+<div class="profile-container">
+    @if (TempData["Success"] != null)
+    {
+        <div id="alert-success" class="alert alert-success"
+             style="font-weight:600; border-radius:10px;">
+            @TempData["Success"]
+        </div>
+
+        <script>
+        setTimeout(function () {
+            var alertBox = document.getElementById("alert-success");
+            if (alertBox) alertBox.style.display = "none";
+        }, 3000); // 3 giây tự ẩn
+        </script>
+    }
+    <!-- HEADER (Avatar + Tên) -->
+    <div class="profile-header">
+
+        <div class="avatar-circle">
+            @Model.full_name.Substring(0, 1).ToUpper()
+        </div>
+
+        <div class="profile-name">@Model.full_name</div>
+
+        <div class="profile-username">@Model.username</div>
+
+    </div>
+
+    <div class="section-row">
+
+        <!-- THÔNG TIN TÀI KHOẢN -->
+        <div class="section-col">
+            <div class="profile-card">
+                <div class="card-title">
+                    <i class="bi bi-person-lines-fill"></i> Thông tin tài khoản
+                </div>
+
+                @using (Html.BeginForm("UpdateInfo", "User", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <label>Họ và tên</label>
+                    <input type="text" name="full_name" value="@Model.full_name" class="form-control" />
+
+                    <label style="margin-top:10px;">Email</label>
+                    <input type="text" name="email" value="@Model.email" class="form-control" />
+
+                    <label style="margin-top:10px;">Tên đăng nhập</label>
+                    <input type="text" class="form-control" value="@Model.username" disabled />
+
+                    <button class="btn-save">Lưu thay đổi</button>
+                }
+            </div>
+            <a href="@Url.Action("MyComments", "User")"
+               class="btn btn-primary"
+               style="margin-top: 10px;">
+                Xem lịch sử bình luận →
+            </a>
+
+        </div>
+
+        <!-- ĐỔI MẬT KHẨU -->
+        <div class="section-col">
+            <div class="profile-card">
+                <div class="card-title">
+                    <i class="bi bi-shield-lock-fill"></i> Đổi mật khẩu
+                </div>
+
+                @using (Html.BeginForm("ChangePassword", "User", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+
+                    <label>Mật khẩu cũ</label>
+                    <input type="password" name="oldPassword" class="form-control" />
+
+                    <label style="margin-top:10px;">Mật khẩu mới</label>
+                    <input type="password" name="newPassword" class="form-control" />
+
+                    <button class="btn-save" style="margin-top:15px;">Đổi mật khẩu</button>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>

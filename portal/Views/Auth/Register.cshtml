@@ -1,0 +1,120 @@
+﻿@model portal.Models.User
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Đăng ký tài khoản";
+}
+
+<div class="register-container">
+
+    <div class="register-card">
+
+        <h2 class="register-title">Đăng ký tài khoản</h2>
+        <p class="register-sub">Tạo tài khoản Reader để bình luận và theo dõi tin tức.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        @using (Html.BeginForm("Register", "Auth", FormMethod.Post, new { @class = "register-form" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label>Họ và tên</label>
+                @Html.TextBoxFor(m => m.full_name, new { @class = "form-control custom-input", placeholder = "Nhập họ tên" })
+            </div>
+
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                @Html.TextBoxFor(m => m.username, new { @class = "form-control custom-input", placeholder = "Tên đăng nhập" })
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                @Html.TextBoxFor(m => m.email, new { @class = "form-control custom-input", placeholder = "Email" })
+            </div>
+
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" name="password" class="form-control custom-input" placeholder="Nhập mật khẩu" />
+            </div>
+
+            <button type="submit" class="btn btn-primary register-btn">Tạo tài khoản</button>
+
+            <p class="login-link">
+                Đã có tài khoản?
+                <a href="@Url.Action("Login","Auth")">Đăng nhập ngay</a>
+            </p>
+        }
+    </div>
+</div>
+
+<style>
+     .register-container {
+         width: 100%;
+         display: flex;
+         justify-content: center;
+         margin-top: 50px;
+         margin-bottom: 60px;
+     }
+
+     .register-card {
+         width: 420px;
+         background: #fff;
+         padding: 35px;
+         border-radius: 12px;
+         box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+         animation: fadeIn 0.5s ease-in-out;
+     }
+
+     .register-title {
+         text-align: center;
+         font-size: 26px;
+         margin-bottom: 10px;
+         font-weight: 600;
+     }
+
+     .register-sub {
+         text-align: center;
+         font-size: 14px;
+         color: #666;
+         margin-bottom: 25px;
+     }
+
+     .custom-input {
+         height: 42px;
+         border-radius: 6px;
+         border: 1px solid #ccd1d9;
+         transition: 0.2s;
+     }
+
+     .custom-input:focus {
+         border-color: #337ab7;
+         box-shadow: 0 0 5px rgba(51, 122, 183, 0.4);
+     }
+
+     .register-btn {
+         width: 100%;
+         height: 45px;
+         font-size: 16px;
+         border-radius: 6px;
+         margin-top: 10px;
+     }
+
+     .login-link {
+         text-align: center;
+         margin-top: 15px;
+         color: #555;
+     }
+
+     .login-link a {
+         font-weight: bold;
+         color: #337ab7;
+     }
+
+    @@keyframes fadeIn {
+         from { opacity: 0; transform: translateY(15px); }
+         to   { opacity: 1; transform: translateY(0); }
+     }
+</style>

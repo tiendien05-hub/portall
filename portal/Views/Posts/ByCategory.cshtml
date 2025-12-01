@@ -1,0 +1,32 @@
+﻿@model List<portal.Models.Post>
+
+@{
+    ViewBag.Title = "Bài viết theo chuyên mục";
+}
+
+<h2>@ViewBag.Category.category_name</h2>
+
+@if (!Model.Any())
+{
+    <p>Chưa có bài viết nào.</p>
+}
+else
+{
+    foreach (var item in Model)
+    {
+        var thumb = !string.IsNullOrEmpty(item.thumbnail)
+            ? item.thumbnail
+            : Url.Content("~/Content/no-image.png");
+
+        <div class="row" style="margin-bottom:15px;">
+            <div class="col-md-3">
+                <img src="@thumb" class="img-responsive" style="border-radius:6px;" />
+            </div>
+            <div class="col-md-9">
+                <h4>@Html.ActionLink(item.title, "Details", "Posts", new { id = item.post_id }, null)</h4>
+                <p>@item.summary</p>
+                <div class="text-muted">@item.created_at.ToString("dd/MM/yyyy")</div>
+            </div>
+        </div>
+    }
+}

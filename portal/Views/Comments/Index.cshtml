@@ -1,0 +1,251 @@
+﻿@model IEnumerable<portal.Models.Comment>
+@{
+    ViewBag.Title = "Quản lý bình luận";
+}
+
+<style>
+    body {
+        background: #f5f7fb;
+    }
+
+    .comment-table {
+        width: 100%;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-top: 25px;
+    }
+
+        .comment-table thead {
+            background: #1e3c72;
+            color: white;
+            font-weight: 700;
+        }
+
+        .comment-table th,
+        .comment-table td {
+            padding: 14px 16px;
+            vertical-align: middle;
+        }
+
+        .comment-table tbody tr:hover {
+            background: #f0f4ff;
+        }
+
+    /* STATUS BADGE */
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+
+    .st-approved {
+        background: #28a745;
+    }
+    /* Đã duyệt */
+    .st-pending {
+        background: #ffc107;
+        color: black;
+    }
+    /* Chờ duyệt */
+    .st-rejected {
+        background: #dc3545;
+    }
+    /* Từ chối */
+
+    .btn-action {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-approve {
+        background: #1e88e5;
+        color: white;
+    }
+
+        .btn-approve:hover {
+            background: #1669b2;
+        }
+
+    .btn-delete {
+        background: #e53935;
+        color: white;
+        margin-left: 6px;
+    }
+
+        .btn-delete:hover {
+            background: #c62828;
+        }
+
+    /* RESPONSIVE */
+    @@media (max-width: 768px) {
+        .comment-table thead {
+            display: none;
+        }
+
+        .comment-table,
+        .comment-table tbody,
+        .comment-table tr,
+        .comment-table td {
+            display: block;
+            width: 100%;
+        }
+
+            .comment-table tr {
+                margin-bottom: 15px;
+                border: 1px solid #ddd;
+                border-radius: 10px;
+                padding: 12px;
+                background: white;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            }
+
+            .comment-table td {
+                padding: 8px 10px;
+                text-align: left;
+                position: relative;
+            }
+
+                .comment-table td::before {
+                    content: attr(data-title);
+                    font-weight: bold;
+                    color: #1e3c72;
+                    display: block;
+                    margin-bottom: 6px;
+                }
+
+        .btn-action {
+            width: 48%;
+            margin-bottom: 6px;
+        }
+
+        .btn-delete {
+            margin-left: 0;
+        }
+    }
+</style>
+
+<h2 style="font-weight:700;">Quản lý bình luận</h2>
+
+<!-- FILTER -->
+<div style="margin-bottom: 20px;">
+    <a href="/Comments/Index" class="btn btn-secondary">Tất cả</a>
+    <a href="/Comments/Index?filter=pending" class="btn btn-warning">Chờ duyệt</a>
+    <a href="/Comments/Index?filter=approved" class="btn btn-success">Đã duyệt</a>
+</div>
+
+<table class="comment-table">
+    <thead>
+        <tr>
+            <th>Bài viết</th>
+            <th>Người bình luận</th>
+            <th>Nội dung</th>
+            <th>Trạng thái</th>
+            <th>Ngày</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var c in Model)
+        {
+            string st = (c.status ?? "").Trim().ToUpper();
+
+            /* ====== MAP STATUS TO VIETNAMESE ====== */
+            string stVN =
+                st == "PENDING" ? "Chờ duyệt" :
+                st == "PUBLISHED" ? "Đã duyệt" :
+                st == "REJECTED" ? "Từ chối" :
+                st;
+
+            string stClass =
+                st == "PENDING" ? "st-pending" :
+                st == "PUBLISHED" ? "st-approved" :
+                "st-rejected";
+
+
+            <tr>
+                <td data-title="Bài viết">
+                    <a href="/Posts/Details/@c.post_id">@c.Post.title</a>
+                </td>
+
+                <td data-title="Người bình luận">@c.User.full_name</td>
+
+                <td data-title="Nội dung">@c.content</td>
+
+                <td data-title="Trạng thái">
+                    <span class="status-badge @stClass">@stVN</span>
+                </td>
+
+                <td data-title="Ngày">@c.created_at.ToString("dd/MM/yyyy HH:mm")</td>
+
+                <td data-title="Hành động">
+
+                    <a href="/Comments/Approve/@c.comment_id">
+                        <button class="btn-action btn-approve">Duyệt</button>
+                    </a>
+
+                    <button class="btn-action btn-delete"
+                            onclick="openDeleteModal('@c.comment_id','@c.User.full_name','@c.content')">
+                        Xóa
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ======================= MODAL XÓA ======================= -->
+<div class="modal fade" id="deleteCommentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background:#dc3545;color:white;">
+                <h5 class="modal-title">Xác nhận xoá bình luận</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xoá bình luận của:</p>
+                <p><strong id="delUser"></strong></p>
+
+                <p>Nội dung:</p>
+                <p><strong id="delContent"></strong></p>
+
+                <p style="margin-top:10px;color:#a00;">Hành động này không thể hoàn tác.</p>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+
+                <form id="deleteCommentForm" method="post">
+                    <button type="submit" class="btn btn-danger">Xóa bình luận</button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function openDeleteModal(id, user, content) {
+
+            document.getElementById("delUser").innerText = user;
+            document.getElementById("delContent").innerText = content;
+
+            document.getElementById("deleteCommentForm").action = "/Comments/Delete/" + id;
+
+            var modal = new bootstrap.Modal(document.getElementById("deleteCommentModal"));
+            modal.show();
+        }
+    </script>
+}

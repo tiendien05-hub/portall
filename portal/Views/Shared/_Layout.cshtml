@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <title>@ViewBag.Title - Portal Tin tức</title>
+    @Styles.Render("~/Content/css")
+    @RenderSection("Styles", required: false)
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+        <div class="container">
+            @Html.ActionLink("Portal Tin tức", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+
+            <button type="button"
+                    class="navbar-toggler"
+                    data-bs-toggle="collapse"
+                    data-bs-target=".navbar-collapse">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
+                <ul class="navbar-nav flex-grow-1">
+
+                    <li>@Html.ActionLink("Trang chủ", "Index", "Home", null, new { @class = "nav-link" })</li>
+
+                    @if (Session["RoleId"] != null &&
+                         ((int)Session["RoleId"] == 1 || (int)Session["RoleId"] == 2))
+                    {
+                        <li>@Html.ActionLink("Chuyên mục", "Index", "Categories", null, new { @class = "nav-link" })</li>
+                    }
+
+                    @if (Session["RoleId"] != null &&
+                         ((int)Session["RoleId"] == 1 || (int)Session["RoleId"] == 2 || (int)Session["RoleId"] == 3))
+                    {
+                        <li>@Html.ActionLink("Quản lý bài viết", "Index", "Posts", null, new { @class = "nav-link" })</li>
+                    }
+
+                    @if (Session["RoleId"] != null &&
+                         ((int)Session["RoleId"] == 1 || (int)Session["RoleId"] == 2))
+                    {
+                        <li>@Html.ActionLink("Bình luận", "Index", "Comments", null, new { @class = "nav-link" })</li>
+                    }
+                    @*<li>
+                            @using (Html.BeginForm("Search", "Posts", FormMethod.Get))
+                            {
+                                <input type="text" name="keyword" placeholder="Tìm bài viết..."
+                                       class="form-control" style="margin-top:6px; width:180px;" />
+                            }
+                        </li>*@
+                </ul>
+
+                <ul class="navbar-nav">
+
+                    @if (Session["UserId"] == null)
+                    {
+                        <li>@Html.ActionLink("Đăng nhập", "Login", "Auth", null, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("Đăng ký", "Register", "Auth", null, new { @class = "nav-link" })</li>
+                    }
+                    else
+                    {
+                        <li class="nav-link" style="color:white;">
+                            Xin chào, @Session["FullName"]
+                        </li>
+                        <li>@Html.ActionLink("Hồ sơ cá nhân", "Profile", "User", null, new { @class = "nav-link" })</li>
+                        <li>@Html.ActionLink("Đăng xuất", "Logout", "Auth", null, new { @class = "nav-link" })</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container body-content">
+        @RenderBody()
+        <hr />
+
+        <footer>
+            <p>&copy; @DateTime.Now.Year - Portal Tin tức</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,172 @@
+﻿@model IEnumerable<portal.Models.Category>
+@{
+    ViewBag.Title = "Danh sách chuyên mục";
+}
+
+<style>
+    body {
+        background: #f5f7fb;
+    }
+
+    .cat-table {
+        width: 100%;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-top: 25px;
+    }
+
+    .cat-table thead {
+        background: #1e3c72;
+        color: white;
+        font-weight: 700;
+    }
+
+    .cat-table th, .cat-table td {
+        padding: 14px 16px;
+        vertical-align: middle;
+    }
+
+    .cat-table tbody tr:hover {
+        background: #f0f4ff;
+    }
+
+    /* STATUS BADGE */
+    .status-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: white;
+        display: inline-block;
+    }
+
+    .st-active { background: #28a745; }      /* Đang hoạt động */
+    .st-inactive { background: #dc3545; }    /* Ngừng hoạt động */
+
+    .btn-action {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-edit {
+        background: #1e88e5;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #1669b2;
+    }
+
+    .btn-delete {
+        background: #e53935;
+        color: white;
+        margin-left: 6px;
+    }
+
+    .btn-delete:hover {
+        background: #c62828;
+    }
+
+    /* ====================== RESPONSIVE — MOBILE ====================== */
+    @@media (max-width: 768px) {
+
+        .cat-table thead {
+            display: none;
+        }
+
+        .cat-table,
+        .cat-table tbody,
+        .cat-table tr,
+        .cat-table td {
+            display: block;
+            width: 100%;
+        }
+
+        .cat-table tr {
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 12px;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .cat-table td {
+            padding: 8px 10px;
+            text-align: left;
+            position: relative;
+        }
+
+        .cat-table td::before {
+            content: attr(data-title);
+            font-weight: bold;
+            color: #1e3c72;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .btn-action {
+            width: 48%;
+            margin-bottom: 6px;
+        }
+
+        .btn-delete {
+            margin-left: 0;
+        }
+    }
+</style>
+
+<h2 style="font-weight:700;">Danh sách chuyên mục</h2>
+
+<a href="/Categories/Create" class="btn btn-primary" style="margin-bottom: 15px;">
+    + Thêm chuyên mục
+</a>
+
+<table class="cat-table">
+    <thead>
+        <tr>
+            <th>Tên chuyên mục</th>
+            <th>Mô tả</th>
+            <th>Trạng thái</th>
+            <th>Ngày tạo</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var c in Model)
+        {
+            string statusVN = c.status == "ACTIVE" ? "Đang hoạt động" : "Ngừng hoạt động";
+            string stClass = c.status == "ACTIVE" ? "st-active" : "st-inactive";
+
+            <tr>
+                <td data-title="Tên chuyên mục">@c.category_name</td>
+
+                <td data-title="Mô tả">@c.description</td>
+
+                <td data-title="Trạng thái">
+                    <span class="status-badge @stClass">@statusVN</span>
+                </td>
+
+                <td data-title="Ngày tạo">@c.created_at.ToString("dd/MM/yyyy")</td>
+
+                <td data-title="Hành động">
+                    <a href="/Categories/Edit/@c.category_id">
+                        <button class="btn-action btn-edit">Sửa</button>
+                    </a>
+
+                    <a href="/Categories/Delete/@c.category_id"
+                       onclick="return confirm('Bạn có chắc muốn xoá?');">
+                        <button class="btn-action btn-delete">Xóa</button>
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
